@@ -8,16 +8,21 @@ use Symfony\Component\HttpFoundation\Response;
 
 class IsAdmin
 {
+    /**
+     * Handle an incoming request.
+     *
+     * Middleware ini memastikan hanya pengguna dengan role 'admin' yang bisa mengakses route tertentu.
+     */
     public function handle(Request $request, Closure $next): Response
     {
-        // contoh sederhana tanpa database login
-        // kamu bisa ganti logika sesuai sistem autentikasi kamu
-        $isAdmin = $request->header('Role') === 'admin';
-
-        if (! $isAdmin) {
-            return response()->json(['message' => 'Akses ditolak, hanya admin yang bisa melakukan aksi ini.'], 403);
+        // Pastikan pengguna sudah login dan memiliki peran admin
+        if (auth()->check() && auth()->user()->role === 'admin') {
+            return $next($request);
         }
 
-        return $next($request);
+        // Jika bukan admin, kembalikan respon error
+        return response()->json([
+            'message' => 'Akses ditolak. Hanya admin yang dapat mengakses halaman ini.'
+        ], 403);
     }
 }

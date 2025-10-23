@@ -7,14 +7,11 @@ use Illuminate\Foundation\Http\Kernel as HttpKernel;
 class Kernel extends HttpKernel
 {
     /**
-     * The application's global HTTP middleware stack.
+     * Middleware global aplikasi.
      *
-     * These middleware are run during every request to your application.
-     *
-     * @var array<int, class-string|string>
+     * Middleware ini dijalankan untuk setiap request.
      */
     protected $middleware = [
-        // Middleware global
         \Illuminate\Foundation\Http\Middleware\CheckForMaintenanceMode::class,
         \Illuminate\Http\Middleware\HandleCors::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
@@ -23,9 +20,9 @@ class Kernel extends HttpKernel
     ];
 
     /**
-     * The application's route middleware groups.
+     * Grup middleware aplikasi.
      *
-     * @var array<string, array<int, class-string|string>>
+     * Digunakan untuk route dengan prefix 'web' dan 'api'.
      */
     protected $middlewareGroups = [
         'web' => [
@@ -38,19 +35,25 @@ class Kernel extends HttpKernel
         ],
 
         'api' => [
+            // Biasanya dipakai untuk route API tanpa session
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
     ];
 
     /**
-     * The application's route middleware.
+     * Route middleware individu.
      *
-     * These can be assigned to groups or used individually.
-     *
-     * @var array<string, class-string|string>
+     * Middleware ini dapat diterapkan langsung pada route tertentu.
      */
     protected $routeMiddleware = [
         'auth' => \App\Http\Middleware\Authenticate::class,
-        'IsAdmin' => \App\Http\Middleware\IsAdmin::class, // 👈 daftarkan middleware kamu di sini
+        'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
+        'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+        'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
+        'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+
+        // Middleware kustom
+        'admin' => \App\Http\Middleware\IsAdmin::class,
+        'customer' => \App\Http\Middleware\IsCustomer::class,
     ];
 }
